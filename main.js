@@ -125,12 +125,12 @@ const PURSUIT_GAUGE = [25, 50];                 // 追撃: 敵を倒したとき
 function lv(u) { return u.rank === '兵長' ? 1 : 0; }
 const pct = v => Math.round(v * 100);
 const TRAIT_HELP = {
-  zoc: '上下左右に隣接したマスに入った敵は、そこで移動が止まる',
-  spear: `長柄の弱み: 3マス以上離れたところからの攻撃（矢）のダメージ +${pct(VOLLEY_TAKEN)}%。迎え突き: 隣のマスに踏み込んできた剣兵・騎兵（刀・馬の将も）に先に一撃（威力${pct(BRACE_MULT[0])}%／兵長 ${pct(BRACE_MULT[1])}%、反撃なし）。突き: 自分から見て一直線に並んだ敵2体（隣と、その奥）を同時に攻撃（手前${pct(THRUST_MULT[0][0])}%・奥${pct(THRUST_MULT[0][1])}%／兵長 ${pct(THRUST_MULT[1][0])}%・${pct(THRUST_MULT[1][1])}%）。薙ぎ払い: 周りの8マスのうち、ひと続きの3マス（例: 左・左斜め前・前）に敵が2体以上いれば、まとめて攻撃（2体ならそれぞれ${pct(SWEEP_MULT[2][0])}%・3体なら${pct(SWEEP_MULT[3][0])}%／兵長 ${pct(SWEEP_MULT[2][1])}%・${pct(SWEEP_MULT[3][1])}%）。どちらも攻撃1回分`,
+  zoc: '隣のマスに入った敵は、そこで移動が止まる',
+  spear: `長柄の弱み: 3マス以上離れたところからの攻撃（矢）のダメージ +${pct(VOLLEY_TAKEN)}%。迎え突き: 隣のマスに踏み込んできた剣兵・騎兵（刀・馬の将も）に先に一撃（威力${pct(BRACE_MULT[0])}%／兵長 ${pct(BRACE_MULT[1])}%、反撃なし）。突き: 自分から見て一直線に並んだ敵2体（隣と、その奥）を同時に攻撃（手前${pct(THRUST_MULT[0][0])}%・奥${pct(THRUST_MULT[0][1])}%／兵長 ${pct(THRUST_MULT[1][0])}%・${pct(THRUST_MULT[1][1])}%）。薙ぎ払い: 周りのマス（正方形は8マス、六角マスは6マス）のうち、ひと続きの3マスに敵が2体以上いれば、まとめて攻撃（2体ならそれぞれ${pct(SWEEP_MULT[2][0])}%・3体なら${pct(SWEEP_MULT[3][0])}%／兵長 ${pct(SWEEP_MULT[2][1])}%・${pct(SWEEP_MULT[3][1])}%）。どちらも攻撃1回分`,
   guard: `攻撃が当たったとき ${PARRY_CHANCE[0]}%（兵長 ${PARRY_CHANCE[1]}%）の確率で盾で受け流し、ダメージ −${pct(PARRY_CUT)}%。その分、避けはせず当たりやすい（命中 +${PARRY_EXPOSE}%）`,
   aim: `その行動で移動しなかったら命中 +${AIM_HIT[0]}%（兵長 +${AIM_HIT[1]}%）。動かずに構えて撃つほど当たる（反撃にも効く）`,
   pursuit: `矢払い: 3マス以上離れたところからの攻撃のダメージ −${pct(DEFLECT_CUT[0])}%（兵長 −${pct(DEFLECT_CUT[1])}%）。追撃: 敵を倒すと行動ゲージが ${PURSUIT_GAUGE[0]}（兵長 ${PURSUIT_GAUGE[1]}）たまり（攻撃1回分 = ${ACT_PER_ATTACK}）、移動力の半分だけ次の敵へ踏み込める。弱った敵を続けて仕留める`,
-  cover: '敵と味方の間（同じ縦・横の直線上）にいると、その味方への攻撃を代わりに受ける',
+  cover: '敵と味方の間（同じ直線上）にいると、その味方への攻撃を代わりに受ける',
   charge: `まっすぐ進める向き（正方形は上下左右、六角マスは6方向）のどれか一方向へ曲がらずに2マス以上まっすぐ走り、その先にいる敵を攻撃すると、走ったマス数×${pct(CHARGE_BONUS_LV[0])}%（兵長 ×${pct(CHARGE_BONUS_LV[1])}%）だけ初撃の威力が上がる。奇襲の一撃なので相手の回避を無視し、命中 +${CHARGE_HIT}%（曲がると突撃にならない）。突撃になる移動先はオレンジ色で表示`,
   dual: `1回の攻撃で2回斬る（それぞれ ATK ×${pct(DUAL_MULT)}%、別々に命中判定）`,
   dash: '隣の敵の向こう側（2マス先）へ駆け抜けながら、その敵を斬る（攻撃1回分・1行動に1回）。囲みを抜けたり、後ろの敵に回り込んだりできる',
@@ -2520,8 +2520,9 @@ function initZoom(kind) {
 
 function showView(v) {
   const same = !$(`view-${v}`).classList.contains('hidden');   // 同じ画面のまま（局地戦から戻ったときなど）ならスクロール位置はそのまま
-  for (const id of ['title', 'form', 'map', 'records']) $(`view-${id}`).classList.toggle('hidden', id !== v);
+  for (const id of ['title', 'form', 'map', 'records', 'howto']) $(`view-${id}`).classList.toggle('hidden', id !== v);
   if (v === 'records') renderRecords();
+  if (v === 'howto') renderHowto();
   if (v === 'title') $('btn-continue').classList.toggle('hidden', !campaign.armies && !campaign.setup);
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   if (!same) window.scrollTo(0, 0);
@@ -3351,7 +3352,7 @@ function renderGeneralEditor() {
     out('rng', `射程 ${tmp.rng}`);
     const wDiff = cs.fixedCost - commanderStats(COMMANDER_TYPE, RANKS[g.rank].cost, { ...nb, weapon: '刀' }, slots).fixedCost;
     const wTraits = (TYPES[generalType(nb)].traits || []).map(k => TRAITS[k].name).join('・');
-    out('weapon', weaponOf(nb) === '刀' ? '' : `固定枠 ${wDiff >= 0 ? '+' : ''}${Math.round(wDiff)}${wTraits ? `／能力: ${wTraits}` : ''}`);
+    out('weapon', `${WEAPON_NOTES[weaponOf(nb)] || ''}${weaponOf(nb) === '刀' ? '' : `<br>固定枠 ${wDiff >= 0 ? '+' : ''}${Math.round(wDiff)}${wTraits ? `／能力: ${wTraits}` : ''}`}`);   // 武器の得意・苦手（guide.js）
     // 強化なしの場合と並べて、強化で何が変わるかを見せる
     const base = k => { const u = new Unit('player', g.rank, COMMANDER_TYPE, '', 0, 0, { ...nb, buy: { ...nb.buy, [k]: 0 } }); unitSeq--; return u; };
     const b0 = base('spd'), a0 = base('act'), per = u => (u.actRate / ACT_PER_ATTACK).toFixed(1);
@@ -3618,6 +3619,8 @@ window.addEventListener('resize', () => {
 if (typeof ResizeObserver === 'function') new ResizeObserver(fitTopbar).observe(document.querySelector('.topbar'));
 fitTopbar();
 initZoom('field');
+initRoleGuide();
+$('btn-howto').addEventListener('click', () => showView('howto'));
 initZoom('smap');
 // 画面全体の拡大を止める（マップの外でのピンチ・Ctrl+ホイール・Safari のジェスチャー）。マップの上ではマップの拡大になる
 document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });

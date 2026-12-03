@@ -586,3 +586,38 @@ canvas.board3d { display: none; position: absolute; inset: 0; width: 100%; heigh
 .luck-part { display: inline-block; padding: 0 5px; margin: 1px 0; border-radius: 4px; font-size: 0.78rem; }
 .luck-part.up { background: rgba(90, 200, 120, 0.2); color: #9fe3b0; }
 .luck-part.down { background: rgba(230, 90, 80, 0.2); color: #f0a8a0; }
+
+/* 遊び方のページ・兵種と役割の早見表 */
+#view-howto { padding: 8px; }
+.howto { max-width: 960px; margin: 0 auto; line-height: 1.7; }
+.howto h3 { margin: 18px 0 6px; border-left: 4px solid #4a6fa5; padding-left: 8px; }
+.howto-lead { font-size: 1rem; }
+.howto-steps li, .howto-list li { margin: 4px 0; }
+.role-guide { margin: 4px 0 10px; }
+.role-guide > summary { cursor: pointer; color: #9fc3f0; }
+.rg-tri { background: #1d2026; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.rg-tri-title { color: #aaa; font-size: 0.85rem; }
+.rg-tri-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1.05rem; margin: 4px 0; }
+.rg-tri-row span { background: #2c3038; border-radius: 6px; padding: 2px 8px; }
+.rg-tri-row b { color: #ffd76f; }
+.rg-table th { white-space: nowrap; color: #ddd !important; }
+.rg-table .rg-good { color: #9fe3b0; }
+.rg-table .rg-bad { color: #f0a8a0; }
+/* 説明の表は折り返す（全体の表は既定で折り返さない設定なので上書き）。列の幅は決めておく */
+.howto .rep-table td, .rg-table td { white-space: normal; overflow-wrap: anywhere; }
+.rg-table { table-layout: fixed; }
+.rg-table thead th:first-child { width: 7.5em; }
+.rg-table thead th:nth-child(2) { width: 34%; }
+.rg-table th { white-space: normal !important; }
+.rg-table:not(:has(thead)) tbody th { width: 7.5em; }
+.howto .rep-table tbody th { width: 6.5em; white-space: normal; }
+/* スマホ幅: 表を1行ずつの縦並びに（役割・強み・弱みを見出し付きで） */
+@media (max-width: 700px) {
+  .rg-table, .rg-table tbody, .rg-table tr, .rg-table th, .rg-table td { display: block; width: auto !important; }
+  .rg-table thead { display: none; }
+  .rg-table tr { border-bottom: 1px solid #333; padding: 6px 0; }
+  .rg-table th, .rg-table td { border: none; padding: 1px 4px; }
+  .rg-table tbody th { color: #ffd76f !important; }
+  .rg-table td.rg-good::before { content: '強み: '; color: #aaa; }
+  .rg-table td.rg-bad::before { content: '弱み: '; color: #aaa; }
+}

@@ -19,6 +19,7 @@
       <button class="tab" data-view="form">📋 編成</button>
       <button class="tab" data-view="map">🗺 戦域図</button>
       <button class="tab" data-view="records">📜 記録</button>
+      <button class="tab" data-view="howto">❓ 遊び方</button>
     </nav>
     <div class="controls">
       <button id="btn-title">🏠 タイトル</button>
@@ -76,6 +77,7 @@
         <div class="title-buttons">
           <button id="btn-new" class="go big">▶ 新しく始める</button>
           <button id="btn-continue" class="big hidden">▶ 続きから</button>
+          <button id="btn-howto" class="big off">❓ 遊び方</button>
         </div>
         <p class="sub">戦力（兵士・副将・兵長・斥候・暗殺者）をダイスで決め、将を育て、隊を組んで戦域図へ出陣します。</p>
       </div>
@@ -85,9 +87,13 @@
     <section id="view-form" class="view">
       <div id="campaign-box" class="panel">
         <h2>軍の編成 <small>ダイスで兵力を決め、隊を組んで出陣</small></h2>
+        <details id="role-guide" class="role-guide"><summary>📖 兵種と役割の早見表（強み・弱み・スキル）</summary><div id="role-guide-body"></div></details>
         <div id="campaign"></div>
       </div>
     </section>
+
+    <!-- 遊び方: 目的・勝利と敗北・流れ・できること・兵種の役割 -->
+    <section id="view-howto" class="view hidden"><div id="howto"></div></section>
 
     <!-- 戦闘の記録: 今の戦いの分析と、これまで決着した戦い -->
     <section id="view-records" class="view hidden"><div id="records"></div></section>
@@ -177,6 +183,7 @@
 
   <script src="setup.js"></script>
   <script src="strategy.js"></script>
+  <script src="guide.js"></script>
   <script src="field3d.js"></script>
   <script src="main.js"></script>
   <script>
